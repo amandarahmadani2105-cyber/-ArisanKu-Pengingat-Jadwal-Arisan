@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   provider: ^6.1.2
-  shared_preferences: 2.2.2
+  shared_preferences: ^2.4.0
 
 dev_dependencies:
   flutter_test:
@@ -19,7 +19,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-dependency_overrides:
-  shared_preferences_android: 2.2.2
-  shared_preferences_platform_interface: 2.3.2

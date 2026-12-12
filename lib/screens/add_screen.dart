@@ -1,40 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import '../models/arisan.dart';
 
-class AddScreen extends StatefulWidget {
-  final Arisan? arisanLama;
-  const AddScreen({super.key, this.arisanLama});
+class AddArisanScreen extends StatefulWidget {
+  const AddArisanScreen({super.key});
 
   @override
-  State<AddScreen> createState() => _AddScreenState();
+  State<AddArisanScreen> createState() => _AddArisanScreenState();
 }
 
-class _AddScreenState extends State<AddScreen> {
+class _AddArisanScreenState extends State<AddArisanScreen> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _namaController;
-  late TextEditingController _ownerController;
-  late TextEditingController _nominalController;
-  late TextEditingController _tanggalController;
+  final _namaController = TextEditingController();
+  final _ownerController = TextEditingController();
+  final _nominalController = TextEditingController();
+  final _tanggalController = TextEditingController();
   String _caraBayar = 'Transfer';
 
   @override
-  void initState() {
-    super.initState();
-    _namaController = TextEditingController(text: widget.arisanLama?.nama ?? '');
-    _ownerController = TextEditingController(text: widget.arisanLama?.owner ?? '');
-    _nominalController = TextEditingController(text: widget.arisanLama?.nominal.toString() ?? '');
-    _tanggalController = TextEditingController(text: widget.arisanLama?.tanggalBayar.toString() ?? '');
-    if (widget.arisanLama != null) _caraBayar = widget.arisanLama!.caraBayar;
+  void dispose() {
+    _namaController.dispose();
+    _ownerController.dispose();
+    _nominalController.dispose();
+    _tanggalController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.arisanLama != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? 'Edit Arisan' : 'Tambah Arisan'),
+        title: const Text('Tambah Arisan'),
         backgroundColor: Colors.pink,
         foregroundColor: Colors.white,
       ),
@@ -59,7 +55,7 @@ class _AddScreenState extends State<AddScreen> {
               TextFormField(
                 controller: _nominalController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Nominal (Rp)', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Nominal', border: OutlineInputBorder()),
                 validator: (v) {
                   if (v == null || v.isEmpty) return 'Wajib diisi';
                   if (int.tryParse(v) == null) return 'Harus angka';
@@ -69,36 +65,39 @@ class _AddScreenState extends State<AddScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _tanggalController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Tanggal Bayar (1-31)', border: OutlineInputBorder()),
-                validator: (v) {
-                  final n = int.tryParse(v ?? '');
-                  if (n == null) return 'Harus angka';
-                  if (n < 1 || n > 31) return '1-31 aja';
-                  return null;
-                },
+                decoration: const InputDecoration(
+                  labelText: 'Tanggal Bayar (contoh: 30-12-2026)',
+                  hintText: '30-12-2026',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _caraBayar,
                 decoration: const InputDecoration(labelText: 'Cara Bayar', border: OutlineInputBorder()),
-                items: ['Transfer', 'Cash', 'QRIS'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-                onChanged: (v) => setState(() => _caraBayar = v!),
+                items: const [
+                  DropdownMenuItem(value: 'Transfer', child: Text('Transfer')),
+                  DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                ],
+                onChanged: (v) => setState(() => _caraBayar = v ?? 'Transfer'),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.pink, padding: const EdgeInsets.all(16)),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.pink, foregroundColor: Colors.white, minimumSize: const Size(double.infinity, 50)),
                 onPressed: () {
-                  if (!_formKey.currentState!.validate()) return;
-                  final provider = context.read<ArisanProvider>();
-                  if (isEdit) {
-                    provider.updateArisan(widget.arisanLama!.id, _namaController.text, _ownerController.text, int.parse(_nominalController.text), int.parse(_tanggalController.text), _caraBayar);
-                  } else {
-                    provider.addArisan(_namaController.text, _ownerController.text, int.parse(_nominalController.text), int.parse(_tanggalController.text), _caraBayar);
+                  if (_formKey.currentState!.validate()) {
+                    context.read<ArisanProvider>().addArisan(
+                      _namaController.text,
+                      _ownerController.text,
+                      int.parse(_nominalController.text),
+                      _tanggalController.text,
+                      _caraBayar,
+                    );
+                    Navigator.pop(context);
                   }
-                  Navigator.pop(context);
                 },
-                child: Text(isEdit ? 'Simpan Perubahan' : 'Simpan Catatan', style: const TextStyle(color: Colors.white)),
+                child: const Text('Simpan'),
               ),
             ],
           ),

@@ -26,7 +26,7 @@ class ArisanProvider extends ChangeNotifier {
   void setSearch(String v) { _search = v; notifyListeners(); }
   void setFilter(String v) { _filter = v; notifyListeners(); }
 
-  void addArisan(String nama, String owner, int nominal, int tanggalBayar, String caraBayar) {
+  void addArisan(String nama, String owner, int nominal, String tanggalBayar, String caraBayar) {
     _all.add(Arisan(
       id: DateTime.now().millisecondsSinceEpoch,
       nama: nama,
@@ -39,7 +39,7 @@ class ArisanProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateArisan(int? id, String nama, String owner, int nominal, int tanggalBayar, String caraBayar) {
+  void updateArisan(int? id, String nama, String owner, int nominal, String tanggalBayar, String caraBayar) {
     final i = _all.indexWhere((e) => e.id == id);
     if (i != -1) {
       _all[i] = _all[i].copyWith(nama: nama, owner: owner, nominal: nominal, tanggalBayar: tanggalBayar, caraBayar: caraBayar);
