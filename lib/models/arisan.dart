@@ -1,31 +1,23 @@
 class Arisan {
-  final int id;
+  final int? id;
   final String nama;
   final String owner;
   final int nominal;
-  final String tanggalBayar; // udah String, biar bisa 30-12-2026
+  final String tanggalBayar;
   final String caraBayar;
   final bool isDone;
 
   Arisan({
-    required this.id,
+    this.id,
     required this.nama,
     required this.owner,
     required this.nominal,
     required this.tanggalBayar,
     required this.caraBayar,
-    required this.isDone,
+    this.isDone = false,
   });
 
-  Arisan copyWith({
-    int? id,
-    String? nama,
-    String? owner,
-    int? nominal,
-    String? tanggalBayar,
-    String? caraBayar,
-    bool? isDone,
-  }) {
+  Arisan copyWith({int? id, String? nama, String? owner, int? nominal, String? tanggalBayar, String? caraBayar, bool? isDone}) {
     return Arisan(
       id: id ?? this.id,
       nama: nama ?? this.nama,
@@ -34,6 +26,22 @@ class Arisan {
       tanggalBayar: tanggalBayar ?? this.tanggalBayar,
       caraBayar: caraBayar ?? this.caraBayar,
       isDone: isDone ?? this.isDone,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'id': id, 'nama': nama, 'owner': owner, 'nominal': nominal, 'tanggalBayar': tanggalBayar, 'caraBayar': caraBayar, 'isDone': isDone};
+  }
+
+  factory Arisan.fromJson(Map<String, dynamic> json) {
+    return Arisan(
+      id: json['id'],
+      nama: json['nama'] ?? '',
+      owner: json['owner'] ?? '',
+      nominal: json['nominal'] ?? 0,
+      tanggalBayar: json['tanggalBayar'] ?? '',
+      caraBayar: json['caraBayar'] ?? 'Transfer',
+      isDone: json['isDone'] ?? false,
     );
   }
 }

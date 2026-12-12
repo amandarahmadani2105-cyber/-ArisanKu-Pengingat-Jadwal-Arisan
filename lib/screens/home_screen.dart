@@ -2,22 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
 import 'add_screen.dart';
+import 'detail_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  int hitungSelisih(String tanggalBayar) {
-    try {
-      final parts = tanggalBayar.split('-');
-      final tgl = DateTime(
-        int.parse(parts[2]),
-        int.parse(parts[1]),
-        int.parse(parts[0]),
-      );
-      return tgl.difference(DateTime.now()).inDays;
-    } catch (e) {
-      return 0;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +14,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ArisanKu'),
+        title: const Text('Daftar Arisan'),
         backgroundColor: Colors.pink,
         foregroundColor: Colors.white,
       ),
@@ -35,39 +23,95 @@ class HomeScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
-              decoration: const InputDecoration(hintText: 'Cari arisan...', prefixIcon: Icon(Icons.search), border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'Cari Arisan',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
               onChanged: (v) => provider.setSearch(v),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(child: Text('Total: ${provider.totalArisan}')),
-                Expanded(child: Text('Belum Bayar: ${provider.belumBayarCount}')),
-              ],
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: ['Semua', 'Belum Bayar', 'Sudah Bayar'].map((f) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ChoiceChip(
+                  label: Text(f),
+                  selected: provider.filterStatus == f,
+                  onSelected: (_) => provider.setFilter(f),
+                ),
+              );
+            }).toList(),
           ),
-          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text('Total: ${provider.totalArisan} | Belum Bayar: ${provider.belumBayarCount} | Total: Rp ${provider.totalPerBulan}'),
+          ),
           Expanded(
             child: list.isEmpty
                 ? const Center(child: Text('Belum ada arisan'))
                 : ListView.builder(
                     itemCount: list.length,
                     itemBuilder: (context, index) {
-                      final item = list[index];
-                      final selisih = hitungSelisih(item.tanggalBayar);
+                      final arisan = list[index];
                       return Card(
                         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        child: ListTile(
-                          title: Text(item.nama),
-                          subtitle: Text('Owner: ${item.owner}\nTanggal: ${item.tanggalBayar} • Sisa $selisih hari\nNominal: Rp ${item.nominal} • ${item.caraBayar}'),
-                          isThreeLine: true,
-                          trailing: Checkbox(
-                            value: item.isDone,
-                            onChanged: (_) => provider.toggleSudahBayar(item.id),
-                          ),
-                          onLongPress: () => provider.deleteArisan(item.id),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: Checkbox(
+                                value: arisan.isDone,
+                                onChanged: (_) => provider.toggleSudahBayar(arisan.id),
+                              ),
+                              title: Text(
+                                arisan.nama,
+                                style: TextStyle(
+                                  decoration: arisan.isDone ? TextDecoration.lineThrough : TextDecoration.none,
+                                  color: arisan.isDone ? Colors.grey : Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text('${arisan.owner} - Rp ${arisan.nominal} - ${arisan.tanggalBayar} - ${arisan.caraBayar}'),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => DetailScreen(arisan: arisan)),
+                                );
+                              },
+                            ),
+                            // TOMBOL TULISAN DI BAWAH
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8, bottom: 8),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (_) => DetailScreen(arisan: arisan)),
+                                      );
+                                    },
+                                    child: const Text('Detail', style: TextStyle(color: Colors.blue)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (_) => AddArisanScreen(arisanToEdit: arisan)),
+                                      );
+                                    },
+                                    child: const Text('Edit', style: TextStyle(color: Colors.orange)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => provider.deleteArisan(arisan.id),
+                                    child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     },
