@@ -1,30 +1,62 @@
 import 'package:flutter/material.dart';
 import '../models/arisan.dart';
-import '../services/db_helper.dart';
 
 class ArisanProvider extends ChangeNotifier {
-  List<Arisan> list = [];
-  bool isLoading = true;
-  String search = '';
-  String filter = 'all';
-  ArisanProvider() { loadArisan(); }
-  List<Arisan> get filteredList {
-    var l = list.where((e) => (e.nama + e.owner).toLowerCase().contains(search.toLowerCase())).toList();
-    if (filter == 'belum') l = l.where((e) => !e.isDone).toList();
-    if (filter == 'sudah') l = l.where((e) => e.isDone).toList();
-    return l;
+  final List<Arisan> _all = [];
+  String _search = '';
+  String _filter = 'Semua';
+
+  List<Arisan> get arisans => _all;
+  String get filterStatus => _filter;
+
+  List<Arisan> get filteredArisans {
+    var list = _all;
+    if (_filter == 'Belum Bayar') list = list.where((e) => !e.isDone).toList();
+    if (_filter == 'Sudah Bayar') list = list.where((e) => e.isDone).toList();
+    if (_search.isNotEmpty) {
+      list = list.where((e) => e.nama.toLowerCase().contains(_search.toLowerCase())).toList();
+    }
+    return list;
   }
-  int get totalNominal => list.fold(0, (a, b) => a + b.nominal);
-  int get belumBayar => list.where((e) => !e.isDone).length;
-  Future<void> loadArisan() async {
-    isLoading = true; notifyListeners();
-    list = await DbHelper.instance.getAllArisan();
-    isLoading = false; notifyListeners();
+
+  int get totalArisan => _all.length;
+  int get totalPerBulan => _all.fold(0, (sum, e) => sum + e.nominal);
+  int get belumBayarCount => _all.where((e) => !e.isDone).length;
+
+  void setSearch(String v) { _search = v; notifyListeners(); }
+  void setFilter(String v) { _filter = v; notifyListeners(); }
+
+  void addArisan(String nama, String owner, int nominal, int tanggalBayar, String caraBayar) {
+    _all.add(Arisan(
+      id: DateTime.now().millisecondsSinceEpoch,
+      nama: nama,
+      owner: owner,
+      nominal: nominal,
+      tanggalBayar: tanggalBayar,
+      caraBayar: caraBayar,
+      isDone: false,
+    ));
+    notifyListeners();
   }
-  Future<void> addArisan(Arisan a) async { await DbHelper.instance.insertArisan(a); await loadArisan(); }
-  Future<void> editArisan(Arisan a) async { await DbHelper.instance.updateArisan(a); await loadArisan(); }
-  Future<void> toggleDone(Arisan item) async { await DbHelper.instance.updateArisan(item.copyWith(isDone: !item.isDone)); await loadArisan(); }
-  Future<void> deleteArisan(int id) async { await DbHelper.instance.deleteArisan(id); await loadArisan(); }
-  void setSearch(String v) { search = v; notifyListeners(); }
-  void setFilter(String v) { filter = v; notifyListeners(); }
+
+  void updateArisan(int? id, String nama, String owner, int nominal, int tanggalBayar, String caraBayar) {
+    final i = _all.indexWhere((e) => e.id == id);
+    if (i != -1) {
+      _all[i] = _all[i].copyWith(nama: nama, owner: owner, nominal: nominal, tanggalBayar: tanggalBayar, caraBayar: caraBayar);
+      notifyListeners();
+    }
+  }
+
+  void toggleSudahBayar(int? id) {
+    final i = _all.indexWhere((e) => e.id == id);
+    if (i != -1) {
+      _all[i] = _all[i].copyWith(isDone: !_all[i].isDone);
+      notifyListeners();
+    }
+  }
+
+  void deleteArisan(int? id) {
+    _all.removeWhere((e) => e.id == id);
+    notifyListeners();
+  }
 }

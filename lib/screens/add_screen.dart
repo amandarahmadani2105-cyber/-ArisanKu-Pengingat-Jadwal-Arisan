@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import '../models/arisan_model.dart';
+import '../models/arisan.dart';
 
 class AddScreen extends StatefulWidget {
   final Arisan? arisanLama;
@@ -22,10 +22,11 @@ class _AddScreenState extends State<AddScreen> {
   @override
   void initState() {
     super.initState();
-    _namaController = TextEditingController(text: widget.arisanLama?.namaArisan ?? '');
+    _namaController = TextEditingController(text: widget.arisanLama?.nama ?? '');
     _ownerController = TextEditingController(text: widget.arisanLama?.owner ?? '');
     _nominalController = TextEditingController(text: widget.arisanLama?.nominal.toString() ?? '');
     _tanggalController = TextEditingController(text: widget.arisanLama?.tanggalBayar.toString() ?? '');
+    if (widget.arisanLama != null) _caraBayar = widget.arisanLama!.caraBayar;
   }
 
   @override

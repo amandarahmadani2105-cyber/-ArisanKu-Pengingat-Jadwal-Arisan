@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import '../models/arisan_model.dart';
+import '../models/arisan.dart';
 import 'add_screen.dart';
 import 'detail_screen.dart';
 
@@ -21,7 +21,6 @@ class HomeScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          // Ringkasan
           Container(
             width: double.infinity,
             margin: const EdgeInsets.all(12),
@@ -39,7 +38,6 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          // Search
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: TextField(
@@ -52,7 +50,6 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          // Filter
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: ['Semua', 'Belum Bayar', 'Sudah Bayar'].map((f) {
@@ -69,13 +66,12 @@ class HomeScreen extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 8),
-          // List
           Expanded(
             child: list.isEmpty
-                ? Center(
+                ? const Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
+                      children: [
                         Icon(Icons.inbox, size: 80, color: Colors.grey),
                         SizedBox(height: 12),
                         Text('Belum ada arisan. Yuk tambah!', style: TextStyle(color: Colors.grey)),
@@ -88,25 +84,24 @@ class HomeScreen extends StatelessWidget {
                       final Arisan item = list[i];
                       final hariIni = DateTime.now().day;
                       final selisih = item.tanggalBayar - hariIni;
-                      final jatuhTempo = !item.sudahBayar && selisih >= 0 && selisih <= 3;
-
+                      final jatuhTempo = !item.isDone && selisih >= 0 && selisih <= 3;
                       return Card(
                         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         child: ListTile(
                           leading: Checkbox(
-                            value: item.sudahBayar,
+                            value: item.isDone,
                             activeColor: Colors.pink,
                             onChanged: (_) => provider.toggleSudahBayar(item.id),
                           ),
                           title: Text(
-                            item.namaArisan,
+                            item.nama,
                             style: TextStyle(
-                              decoration: item.sudahBayar ? TextDecoration.lineThrough : null,
+                              decoration: item.isDone ? TextDecoration.lineThrough : null,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           subtitle: Text(
-                            'Owner ${item.owner} • Rp ${item.nominal} • Tiap tgl ${item.tanggalBayar} • ${item.caraBayar}\n${item.sudahBayar ? "Sudah Bayar ✅" : "Belum Bayar • Jangan Lupa!"}${jatuhTempo ? " ⚠️ Jatuh Tempo!" : ""}',
+                            'Owner ${item.owner} • Rp ${item.nominal} • Tiap tgl ${item.tanggalBayar} • ${item.caraBayar}\n${item.isDone ? "Sudah Bayar ✅" : "Belum Bayar • Jangan Lupa!"}${jatuhTempo ? " ⚠️ Jatuh Tempo!" : ""}',
                           ),
                           isThreeLine: true,
                           onTap: () {
